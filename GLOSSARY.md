@@ -12,6 +12,10 @@ _Avoid_: Perfil, papel
 O vínculo em que o usuário entra automaticamente ao fazer login.
 _Avoid_: Vínculo padrão, vínculo preferido
 
+**Comunicado**:
+Mensagem da administração do SIGAA exibida numa tela intermediária logo após a escolha do vínculo, que o usuário dispensa com "Continuar".
+_Avoid_: Aviso, notificação
+
 ## Turmas e frequência
 
 **Turma**:

@@ -19,6 +19,7 @@ body:
       options:
         - Vínculo favorito
         - Acesso direto ao Portal Docente
+        - Pular comunicado após o login
         - Atalhos para a chamada (botões na página da turma)
         - Seleção automática de subturma
         - Nova notícia

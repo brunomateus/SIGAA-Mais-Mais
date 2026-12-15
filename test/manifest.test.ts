@@ -34,6 +34,14 @@ function scriptsInjetadosEm(url: string): string[] {
     .flatMap((script) => script.js ?? []);
 }
 
+describe("manifest: comunicado após o login", () => {
+  it("injeta comunicado.js na tela de comunicado", () => {
+    expect(
+      scriptsInjetadosEm("https://si3.ufc.br/sigaa/telaAvisoLogon.jsf"),
+    ).toEqual(["comunicado.js"]);
+  });
+});
+
 describe("manifest: atalhos da chamada", () => {
   it("injeta chamada.js nas telas da turma virtual", () => {
     expect(

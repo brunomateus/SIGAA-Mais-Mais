@@ -1,7 +1,9 @@
 // Script do popup.html: localiza os elementos, monta as dependências reais e inicia os painéis
 import { ArmazenamentoChrome } from "../comum/armazenamento";
 import { RepositorioFavorito } from "../comum/favorito";
+import { PreferenciaComunicado } from "../comum/preferenciaComunicado";
 import { PreferenciaPrivacidade } from "../comum/preferenciaPrivacidade";
+import { PainelComunicado } from "../popup/painelComunicado";
 import { PainelPopup } from "../popup/painelPopup";
 import { PainelPrivacidade } from "../popup/painelPrivacidade";
 
@@ -26,4 +28,8 @@ void new PainelPopup(favoritos, {
 void new PainelPrivacidade(
   new PreferenciaPrivacidade(armazenamento),
   elementoPorId("ocultar-necessidades", HTMLInputElement),
+).iniciar();
+void new PainelComunicado(
+  new PreferenciaComunicado(armazenamento),
+  elementoPorId("pular-comunicado", HTMLInputElement),
 ).iniciar();
