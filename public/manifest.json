@@ -49,6 +49,11 @@
       ],
       "js": ["chamada.js", "noticias.js", "topicos.js", "notas.js"],
       "run_at": "document_idle"
+    },
+    {
+      "matches": ["*://si3.ufc.br/sigaa/avaliacao/*"],
+      "js": ["autoavaliacao.js"],
+      "run_at": "document_idle"
     }
   ]
 }
