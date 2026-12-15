@@ -8,6 +8,7 @@ Extensão para Google Chrome e Firefox que adiciona atalhos e ajustes ao [SIGAA 
 
 - [x] **Vínculo favorito:** marca um vínculo como favorito e o seleciona automaticamente no login.
 - [x] **Acesso direto ao Portal Docente:** após o login, pula a página inicial e abre o Portal do Docente.
+- [x] **Comunicado após o login:** opcionalmente pula o comunicado do SIGAA exibido após a escolha do vínculo.
 - [x] **Atalhos para a chamada:** a partir da página da turma, abre a chamada de hoje ou o calendário, pulando a seleção de subturma quando há apenas uma.
 - [x] **Nova notícia:** a partir da página da turma, abre direto o cadastro de notícia, sem passar pela listagem.
 - [x] **Remoção de tópicos de aula em lote:** na tela Conteúdo Programado, remove vários tópicos de aula de uma vez, com uma única atualização da página.
@@ -35,6 +36,14 @@ Logo após a escolha do vínculo, ao chegar à página inicial do SIGAA (`pagina
 - O redirecionamento só acontece se a página inicial oferecer o link para o Portal do Docente, ou seja, para usuários com acesso a ele.
 - Ele ocorre apenas uma vez por login: se depois você voltar à página inicial (por exemplo, pelo menu **Módulos**), ela abre normalmente.
 - O redirecionamento depende da passagem pela tela de seleção de vínculos nesta aba.
+
+### Comunicado após o login
+
+Às vezes o SIGAA exibe um comunicado da administração logo após a escolha do vínculo, com um botão **Continuar >>** abaixo dele.
+
+- Por padrão, o comunicado continua sendo exibido, e a extensão repete o botão **Continuar >>** no topo da página, para não ser preciso rolar até o fim.
+- Pelo ícone da extensão, a opção **Pular comunicados do SIGAA após o login** faz a extensão clicar em **Continuar >>** sozinha, exibindo "Continuando…" durante a transição.
+- Depois do comunicado, o login segue normalmente, inclusive o acesso direto ao Portal Docente.
 
 ### Atalhos para a chamada
 
@@ -159,6 +168,7 @@ O modo `watch` não copia `public/` de novo. Se alterar o `manifest.json`, rode 
 │   ├── comum/             # Módulos compartilhados: armazenamento, preferências, diálogo, transição, utilitários
 │   ├── vinculos/          # Tela de seleção de vínculos
 │   ├── portal/            # Acesso direto ao Portal Docente
+│   ├── comunicado/        # Comunicado após o login
 │   ├── chamada/           # Atalhos para a chamada na turma virtual
 │   ├── noticias/          # Atalho Nova notícia na turma virtual
 │   ├── topicos/           # Remoção de tópicos de aula em lote

@@ -7,6 +7,7 @@ const entryPoints: string[] = [
   "src/entradas/vinculos.ts",
   "src/entradas/popup.ts",
   "src/entradas/paginaInicial.ts",
+  "src/entradas/comunicado.ts",
   "src/entradas/frequencia.ts",
   "src/entradas/chamada.ts",
   "src/entradas/noticias.ts",
