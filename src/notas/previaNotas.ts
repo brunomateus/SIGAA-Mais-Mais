@@ -43,6 +43,12 @@ export function montarPrevia(
       ),
     ),
     ...secao(
+      "Médias de unidade que ficarão em branco até todas as tarefas terem nota",
+      plano.mediasEmBranco.map(
+        (m) => `${identificar(m.aluno)}: Unid. ${m.unidade}`,
+      ),
+    ),
+    ...secao(
       "Matrículas da planilha que não estão na turma",
       plano.matriculasForaDaTurma,
     ),

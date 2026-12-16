@@ -50,8 +50,12 @@ _Avoid_: Aviso, comunicado, mensagem
 Uma das etapas em que o período letivo da turma é dividido; cada aluno recebe uma nota por unidade, e o número de unidades varia de turma para turma.
 _Avoid_: Bimestre, etapa, AP
 
+**Tarefa**:
+Uma atividade que o docente cadastra associada a uma unidade; quando a unidade tem tarefas, cada aluno recebe uma nota por tarefa, e a nota da unidade é calculada a partir delas.
+_Avoid_: Avaliação da unidade, subnota, atividade
+
 **Nota**:
-Um valor de 0 a 10, com uma casa decimal, atribuído a um aluno numa unidade ou na avaliação final.
+Um valor de 0 a 10, com uma casa decimal, atribuído a um aluno numa unidade, numa tarefa ou na avaliação final.
 _Avoid_: Conceito, pontuação
 
 **Avaliação final**:

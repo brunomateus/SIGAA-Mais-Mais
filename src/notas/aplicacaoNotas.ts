@@ -15,8 +15,9 @@ export interface ResultadoPreenchimento {
 /**
  * Escreve as notas do plano nos campos do SIGAA, sem salvar. Cada escrita dispara
  * o `keyup` que o SIGAA usa para recalcular média e situação (o `blur` não, pois
- * mostraria um alert). As unidades vêm antes da avaliação final, que o recálculo
- * habilita ou apaga.
+ * mostraria um alert); numa tarefa, ele recalcula também a média da unidade, por
+ * isso a média vinda da planilha é escrita depois das tarefas, na ordem do plano.
+ * A avaliação final vem por último, pois o recálculo a habilita ou apaga.
  *
  * @example
  * const resultado = aplicarPlano(plano);
@@ -26,7 +27,9 @@ export function aplicarPlano(
   plano: PlanoDePreenchimento,
 ): ResultadoPreenchimento {
   const anteriores = registrarValores(plano.alteracoes);
-  const unidades = plano.alteracoes.filter((a) => a.alvo.tipo === "unidade");
+  const unidades = plano.alteracoes.filter(
+    (a) => a.alvo.tipo !== "avaliacaoFinal",
+  );
   const finais = plano.alteracoes.filter(
     (a) => a.alvo.tipo === "avaliacaoFinal",
   );
@@ -40,13 +43,15 @@ export function aplicarPlano(
   };
 }
 
-// Guarda todos os campos dos alunos afetados: o recálculo pode apagar a avaliação final
+// Guarda todos os campos dos alunos afetados: o recálculo muda a média das unidades
+// com tarefas e pode apagar a avaliação final. A ordem importa ao restaurar: as
+// tarefas antes da média, que o keyup delas sobrescreve
 function registrarValores(
   alteracoes: AlteracaoDeNota[],
 ): Map<HTMLInputElement, string> {
   const valores = new Map<HTMLInputElement, string>();
   for (const { aluno } of alteracoes) {
-    const campos = [...aluno.camposUnidade, aluno.campoAvaliacaoFinal];
+    const campos = [...aluno.camposNota, aluno.campoAvaliacaoFinal];
     for (const campo of campos)
       if (campo && !valores.has(campo)) valores.set(campo, campo.value);
   }

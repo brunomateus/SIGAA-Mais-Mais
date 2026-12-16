@@ -51,9 +51,7 @@ describe("ColagemDeNotas", () => {
       "3,0";
     dialogo.textoColado = "Matrícula\tU1\n500001\t7";
     await clicarColar(tela);
-    expect(dialogo.contextos[0]!.alunos[0]!.camposUnidade[0]!.value).toBe(
-      "7,0",
-    );
+    expect(dialogo.contextos[0]!.alunos[0]!.camposNota[0]!.value).toBe("7,0");
     expect(tela.getElementById("sigga-aviso-notas")?.textContent).toContain(
       "1 nota preenchida",
     );

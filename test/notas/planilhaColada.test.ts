@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import type { ColunaDeNota } from "../../src/notas/telaLancarNotas";
 import {
   interpretarPlanilhaColada,
   rotularColuna,
@@ -6,6 +7,10 @@ import {
 } from "../../src/notas/planilhaColada";
 
 const TURMA = new Set(["500001", "500002"]);
+
+function unidades(...numeros: number[]): ColunaDeNota[] {
+  return numeros.map((numero) => ({ tipo: "unidade", numero }));
+}
 
 describe("interpretarPlanilhaColada", () => {
   it("acha a coluna de matrículas e separa o cabeçalho", () => {
@@ -71,7 +76,7 @@ describe("sugerirAssociacao", () => {
       `Matrícula\t${titulo}\n500001\t7`,
       TURMA,
     )!;
-    expect(sugerirAssociacao(planilha, [1]).unidades).toEqual([1]);
+    expect(sugerirAssociacao(planilha, unidades(1)).colunas).toEqual([1]);
   });
 
   it("associa quantas unidades a turma tiver e a avaliação final", () => {
@@ -79,8 +84,8 @@ describe("sugerirAssociacao", () => {
       "Matrícula\tNome\tU3\tU1\tU2\tAvaliação Final\n500001\tA\t5\t6\t7\t8",
       TURMA,
     )!;
-    expect(sugerirAssociacao(planilha, [1, 2, 3])).toEqual({
-      unidades: [3, 4, 2],
+    expect(sugerirAssociacao(planilha, unidades(1, 2, 3))).toEqual({
+      colunas: [3, 4, 2],
       avaliacaoFinal: 5,
     });
   });
@@ -92,14 +97,14 @@ describe("sugerirAssociacao", () => {
         `Matrícula\t${titulo}\n500001\t7`,
         TURMA,
       )!;
-      expect(sugerirAssociacao(planilha, [1]).avaliacaoFinal).toBe(1);
+      expect(sugerirAssociacao(planilha, unidades(1)).avaliacaoFinal).toBe(1);
     },
   );
 
   it("sem cabeçalho, não sugere nada", () => {
     const planilha = interpretarPlanilhaColada("500001\t7\t8", TURMA)!;
-    expect(sugerirAssociacao(planilha, [1, 2])).toEqual({
-      unidades: [undefined, undefined],
+    expect(sugerirAssociacao(planilha, unidades(1, 2))).toEqual({
+      colunas: [undefined, undefined],
       avaliacaoFinal: undefined,
     });
   });

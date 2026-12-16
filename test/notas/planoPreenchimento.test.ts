@@ -7,11 +7,10 @@ import {
   planejarPreenchimento,
   rotularAlvo,
 } from "../../src/notas/planoPreenchimento";
-import { listarAlunosNaTela } from "../../src/notas/telaLancarNotas";
 import {
   criarAlunosSimulados,
+  lerTelaSimulada,
   montarTelaLancarNotas,
-  tabelaDeNotas,
   type AlunoSimulado,
 } from "../suporte/telaLancarNotas";
 
@@ -19,16 +18,17 @@ import {
 function planejar(
   alunosSimulados: AlunoSimulado[],
   linhas: string[],
-  associacao: AssociacaoDeColunas = { unidades: [1, 2], avaliacaoFinal: 3 },
+  associacao: AssociacaoDeColunas = { colunas: [1, 2], avaliacaoFinal: 3 },
 ) {
-  const tela = montarTelaLancarNotas(alunosSimulados);
-  const alunos = listarAlunosNaTela(tabelaDeNotas(tela));
+  const { alunos, colunas } = lerTelaSimulada(
+    montarTelaLancarNotas(alunosSimulados),
+  );
   const texto = ["Matrícula\tU1\tU2\tAF", ...linhas].join("\n");
   const matriculas = new Set(alunos.map((a) => a.matricula));
   const planilha = interpretarPlanilhaColada(texto, matriculas)!;
   return planejarPreenchimento({
     alunos,
-    unidades: [1, 2],
+    colunas,
     planilha,
     associacao,
   });
@@ -92,7 +92,7 @@ describe("planejarPreenchimento", () => {
 
   it("colunas não associadas não são preenchidas", () => {
     const plano = planejar(criarAlunosSimulados(1), ["500001\t7\t8\t9"], {
-      unidades: [undefined, 2],
+      colunas: [undefined, 2],
       avaliacaoFinal: undefined,
     });
     expect(resumir(plano)).toEqual(["500001 Unid. 2: — → 8,0"]);

@@ -52,6 +52,11 @@ export function descreverPreenchimento(
       "matrículas repetidas na planilha",
     ),
     contar(
+      plano.mediasEmBranco.length,
+      "média de unidade em branco (tarefa sem nota)",
+      "médias de unidade em branco (tarefas sem nota)",
+    ),
+    contar(
       resultado.foraDaAvaliacaoFinal.length,
       "nota de avaliação final ignorada (aluno fora da avaliação final)",
       "notas de avaliação final ignoradas (alunos fora da avaliação final)",

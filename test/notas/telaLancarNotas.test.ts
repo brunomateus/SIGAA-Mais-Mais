@@ -26,17 +26,22 @@ describe("encontrarTabelaNotas", () => {
 describe("lerUnidades", () => {
   it("lê quantas unidades a turma tiver", () => {
     const tela = montarTelaLancarNotas(criarAlunosSimulados(1, 3));
-    expect(lerUnidades(tabelaDeNotas(tela))).toEqual([1, 2, 3]);
+    expect(lerUnidades(tabelaDeNotas(tela))).toEqual([
+      { numero: 1, tarefas: [] },
+      { numero: 2, tarefas: [] },
+      { numero: 3, tarefas: [] },
+    ]);
   });
 });
 
 describe("listarAlunosNaTela", () => {
   it("lê matrícula, nome sem os indicadores e os campos de cada aluno", () => {
     const tela = montarTelaLancarNotas(criarAlunosSimulados(2, 3));
-    const [aluno] = listarAlunosNaTela(tabelaDeNotas(tela));
+    const tabela = tabelaDeNotas(tela);
+    const [aluno] = listarAlunosNaTela(tabela, lerUnidades(tabela));
     expect(aluno!.matricula).toBe("500001");
     expect(aluno!.nome).toBe("ALUNO FICTÍCIO 1");
-    expect(aluno!.camposUnidade.map((c) => c.name)).toEqual([
+    expect(aluno!.camposNota.map((c) => c.name)).toEqual([
       "nota_00",
       "nota_01",
       "nota_02",

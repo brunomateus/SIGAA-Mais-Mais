@@ -5,6 +5,7 @@ import {
   encontrarTabelaNotas,
   lerUnidades,
   listarAlunosNaTela,
+  listarColunasDeNota,
 } from "./telaLancarNotas";
 
 const ID_BOTAO_COLAR = "sigga-colar-notas";
@@ -53,9 +54,10 @@ export class ColagemDeNotas {
 
   // A tela é lida no clique: o docente pode ter digitado notas depois de abri-la
   private async colar(tabela: HTMLTableElement): Promise<void> {
+    const unidades = lerUnidades(tabela);
     const contexto = {
-      alunos: listarAlunosNaTela(tabela),
-      unidades: lerUnidades(tabela),
+      alunos: listarAlunosNaTela(tabela, unidades),
+      colunas: listarColunasDeNota(unidades),
     };
     const plano = await this.dependencias.dialogo.obterPlano(contexto);
     if (!plano) return;

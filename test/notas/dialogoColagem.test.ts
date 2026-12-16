@@ -1,20 +1,16 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { DialogoDeColagemNativo } from "../../src/notas/dialogoColagem";
-import { listarAlunosNaTela } from "../../src/notas/telaLancarNotas";
 import {
   criarAlunosSimulados,
+  lerTelaSimulada,
   montarTelaLancarNotas,
-  tabelaDeNotas,
 } from "../suporte/telaLancarNotas";
 
 function abrir() {
-  const alunos = listarAlunosNaTela(
-    tabelaDeNotas(montarTelaLancarNotas(criarAlunosSimulados(2))),
+  const { alunos, colunas } = lerTelaSimulada(
+    montarTelaLancarNotas(criarAlunosSimulados(2)),
   );
-  return new DialogoDeColagemNativo(document).obterPlano({
-    alunos,
-    unidades: [1, 2],
-  });
+  return new DialogoDeColagemNativo(document).obterPlano({ alunos, colunas });
 }
 
 function dialogoAberto(): HTMLDialogElement {

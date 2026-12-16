@@ -1,10 +1,14 @@
 import { lerNota, normalizarValorDoCampo } from "./leituraNota";
 import type { AssociacaoDeColunas, PlanilhaColada } from "./planilhaColada";
-import { normalizarMatricula, type AlunoNaTela } from "./telaLancarNotas";
+import {
+  lerNotaMaxima,
+  normalizarMatricula,
+  type AlunoNaTela,
+  type ColunaDeNota,
+} from "./telaLancarNotas";
 
-/** Onde a nota vai: uma unidade (pelo número) ou a avaliação final. */
-export type AlvoDaNota =
-  { tipo: "unidade"; numero: number } | { tipo: "avaliacaoFinal" };
+/** Onde a nota vai: uma coluna de nota (unidade ou tarefa) ou a avaliação final. */
+export type AlvoDaNota = ColunaDeNota | { tipo: "avaliacaoFinal" };
 
 export interface AlteracaoDeNota {
   aluno: AlunoNaTela;
@@ -22,6 +26,12 @@ export interface NotaInvalida {
   motivo: string;
 }
 
+/** Uma unidade cuja média o SIGAA deixará em branco: alguma tarefa dela segue sem nota. */
+export interface MediaEmBranco {
+  aluno: AlunoNaTela;
+  unidade: number;
+}
+
 /** O que o preenchimento fará e o que ficará de fora, para a prévia. */
 export interface PlanoDePreenchimento {
   alteracoes: AlteracaoDeNota[];
@@ -29,11 +39,12 @@ export interface PlanoDePreenchimento {
   matriculasForaDaTurma: string[];
   matriculasRepetidas: string[];
   alunosSemLinha: AlunoNaTela[];
+  mediasEmBranco: MediaEmBranco[];
 }
 
 export interface EntradaDoPlano {
   alunos: AlunoNaTela[];
-  unidades: number[];
+  colunas: ColunaDeNota[];
   planilha: PlanilhaColada;
   associacao: AssociacaoDeColunas;
 }
@@ -69,6 +80,7 @@ export function planejarPreenchimento(
     alunosSemLinha: entrada.alunos.filter(
       (a) => !linhasPorMatricula.has(a.matricula),
     ),
+    mediasEmBranco: [],
   };
   for (const aluno of entrada.alunos) {
     const linhas = linhasPorMatricula.get(aluno.matricula);
@@ -99,12 +111,12 @@ function planejarAluno(
 ): void {
   for (const { alvo, coluna, campo } of destinosDoAluno(aluno, entrada)) {
     const original = linha[coluna] ?? "";
-    const leitura = lerNota(original);
+    const leitura = lerNota(original, lerNotaMaxima(campo));
     if (leitura.tipo === "invalida")
       plano.invalidas.push({ aluno, alvo, motivo: leitura.motivo });
     if (leitura.tipo !== "valida" || !campo) continue;
     const anterior = campo.value.trim();
-    if (normalizarValorDoCampo(anterior) === leitura.nota) continue;
+    if (dispensaEscrita(plano, aluno, alvo, anterior, leitura.nota)) continue;
     plano.alteracoes.push({
       aluno,
       alvo,
@@ -114,6 +126,80 @@ function planejarAluno(
       original: original.trim(),
     });
   }
+  plano.mediasEmBranco.push(...acharMediasEmBranco(plano, aluno, entrada));
+}
+
+// Uma média igual à da tela ainda é escrita se uma tarefa da unidade mudar: o
+// recálculo do SIGAA, disparado pela tarefa, a sobrescreveria
+function dispensaEscrita(
+  plano: PlanoDePreenchimento,
+  aluno: AlunoNaTela,
+  alvo: AlvoDaNota,
+  anterior: string,
+  nova: string,
+): boolean {
+  if (normalizarValorDoCampo(anterior) !== nova) return false;
+  if (alvo.tipo !== "media") return true;
+  return !plano.alteracoes.some(
+    (a) =>
+      a.aluno === aluno &&
+      a.alvo.tipo === "tarefa" &&
+      a.alvo.unidade === alvo.unidade,
+  );
+}
+
+// O SIGAA só calcula a média de uma unidade com todas as tarefas preenchidas;
+// a média vinda da planilha dispensa o aviso
+function acharMediasEmBranco(
+  plano: PlanoDePreenchimento,
+  aluno: AlunoNaTela,
+  entrada: EntradaDoPlano,
+): MediaEmBranco[] {
+  const preenchidos = new Set(
+    plano.alteracoes.filter((a) => a.aluno === aluno).map((a) => a.campo),
+  );
+  const tarefas = camposDeTarefa(aluno, entrada.colunas);
+  const alcancadas = new Set(
+    tarefas.filter((t) => preenchidos.has(t.campo)).map((t) => t.unidade),
+  );
+  const ficaVazia = (t: CampoDeTarefa): boolean =>
+    !preenchidos.has(t.campo) && t.campo.value.trim() === "";
+  const mediaPreenchida = (unidade: number): boolean =>
+    preenchidos.has(campoDaMedia(aluno, entrada.colunas, unidade)!);
+  return [...alcancadas]
+    .filter((unidade) => !mediaPreenchida(unidade))
+    .filter((unidade) =>
+      tarefas.some((t) => t.unidade === unidade && ficaVazia(t)),
+    )
+    .map((unidade) => ({ aluno, unidade }));
+}
+
+function campoDaMedia(
+  aluno: AlunoNaTela,
+  colunas: ColunaDeNota[],
+  unidade: number,
+): HTMLInputElement | undefined {
+  const indice = colunas.findIndex(
+    (coluna) => coluna.tipo === "media" && coluna.unidade === unidade,
+  );
+  return aluno.camposNota[indice];
+}
+
+interface CampoDeTarefa {
+  unidade: number;
+  campo: HTMLInputElement;
+}
+
+function camposDeTarefa(
+  aluno: AlunoNaTela,
+  colunas: ColunaDeNota[],
+): CampoDeTarefa[] {
+  return colunas.flatMap((coluna, indice) => {
+    const campo = aluno.camposNota[indice];
+    return coluna.tipo === "tarefa" && campo
+      ? [{ unidade: coluna.unidade, campo }]
+      : [];
+  });
 }
 
 // A avaliação final vem por último: o SIGAA a habilita a partir das unidades
@@ -121,17 +207,11 @@ function destinosDoAluno(
   aluno: AlunoNaTela,
   entrada: EntradaDoPlano,
 ): Destino[] {
-  const { unidades, associacao } = entrada;
-  const destinos: Destino[] = unidades.flatMap((numero, indice) => {
-    const coluna = associacao.unidades[indice];
+  const { colunas, associacao } = entrada;
+  const destinos: Destino[] = colunas.flatMap((alvo, indice) => {
+    const coluna = associacao.colunas[indice];
     if (coluna === undefined) return [];
-    return [
-      {
-        alvo: { tipo: "unidade", numero },
-        coluna,
-        campo: aluno.camposUnidade[indice],
-      },
-    ];
+    return [{ alvo, coluna, campo: aluno.camposNota[indice] }];
   });
   if (associacao.avaliacaoFinal !== undefined)
     destinos.push({
@@ -143,11 +223,18 @@ function destinosDoAluno(
 }
 
 /**
- * Nome do alvo como aparece na tela.
+ * Nome do alvo como aparece na tela; a tarefa leva a descrição, pois siglas se repetem.
  *
  * @example
  * rotularAlvo({ tipo: "unidade", numero: 2 }); // "Unid. 2"
+ * rotularAlvo({ tipo: "media", unidade: 1 }); // "Unid. 1 · Média"
+ * rotularAlvo({ tipo: "tarefa", unidade: 1, tarefa: { sigla: "t1", descricao: "Lista" } }); // "Unid. 1 · t1 (Lista)"
  */
 export function rotularAlvo(alvo: AlvoDaNota): string {
-  return alvo.tipo === "unidade" ? `Unid. ${alvo.numero}` : "Avaliação final";
+  if (alvo.tipo === "avaliacaoFinal") return "Avaliação final";
+  if (alvo.tipo === "unidade") return `Unid. ${alvo.numero}`;
+  if (alvo.tipo === "media") return `Unid. ${alvo.unidade} · Média`;
+  const { sigla, descricao } = alvo.tarefa;
+  const detalhe = descricao && descricao !== sigla ? ` (${descricao})` : "";
+  return `Unid. ${alvo.unidade} · ${sigla}${detalhe}`;
 }

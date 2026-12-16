@@ -1,6 +1,6 @@
 import { normalizarRotulo } from "../comum/texto";
 import { lerCelulasColadas } from "./celulasColadas";
-import { normalizarMatricula } from "./telaLancarNotas";
+import { normalizarMatricula, type ColunaDeNota } from "./telaLancarNotas";
 
 /** A planilha de notas colada, já com a coluna de matrículas identificada. */
 export interface PlanilhaColada {
@@ -10,9 +10,9 @@ export interface PlanilhaColada {
   quantidadeColunas: number;
 }
 
-/** Coluna da planilha escolhida para cada unidade (na ordem das unidades) e para a avaliação final. */
+/** Coluna da planilha escolhida para cada coluna de nota do SIGAA (na mesma ordem) e para a avaliação final. */
 export interface AssociacaoDeColunas {
-  unidades: (number | undefined)[];
+  colunas: (number | undefined)[];
   avaliacaoFinal: number | undefined;
 }
 
@@ -95,31 +95,73 @@ function letraDaColuna(coluna: number): string {
 }
 
 /**
- * Sugere a coluna de cada unidade e da avaliação final pelo cabeçalho. Sem
- * cabeçalho, nada é sugerido.
+ * Sugere a coluna da planilha para cada coluna de nota e para a avaliação final,
+ * pelo cabeçalho. Uma unidade, ou a média de uma unidade com tarefas, casa com
+ * "Unid. 1", "U1", "N1"…; uma tarefa, com a
+ * sua sigla (se nenhuma outra tarefa a usa) ou a sua descrição. Uma coluna da
+ * planilha que casaria com mais de um destino não é sugerida. Sem cabeçalho,
+ * nada é sugerido.
  *
  * @example
- * sugerirAssociacao(planilha, [1, 2]); // { unidades: [1, 2], avaliacaoFinal: 3 }
+ * sugerirAssociacao(planilha, colunasDeNota); // { colunas: [1, 2], avaliacaoFinal: 3 }
  */
 export function sugerirAssociacao(
   planilha: PlanilhaColada,
-  unidades: number[],
+  colunas: ColunaDeNota[],
 ): AssociacaoDeColunas {
   const titulos = (planilha.cabecalho ?? []).map((titulo, coluna) =>
     coluna === planilha.colunaMatricula ? "" : compactar(titulo),
   );
-  const procurar = (
-    padrao: (titulo: string) => boolean,
-  ): number | undefined => {
-    const coluna = titulos.findIndex(padrao);
+  const procurar = (casa: (titulo: string) => boolean): number | undefined => {
+    const coluna = titulos.findIndex((titulo) => titulo !== "" && casa(titulo));
     return coluna === -1 ? undefined : coluna;
   };
+  const casamentos = [
+    ...colunas.map((coluna) => casamentoDaColuna(coluna, colunas)),
+    (titulo: string) => PADRAO_AVALIACAO_FINAL.test(titulo),
+  ];
+  const sugestoes = descartarRepetidas(casamentos.map(procurar));
   return {
-    unidades: unidades.map((numero) =>
-      procurar((titulo) => Number(PADRAO_UNIDADE.exec(titulo)?.[1]) === numero),
-    ),
-    avaliacaoFinal: procurar((titulo) => PADRAO_AVALIACAO_FINAL.test(titulo)),
+    colunas: sugestoes.slice(0, colunas.length),
+    avaliacaoFinal: sugestoes[colunas.length],
   };
+}
+
+function casamentoDaColuna(
+  coluna: ColunaDeNota,
+  todas: ColunaDeNota[],
+): (titulo: string) => boolean {
+  // Numa unidade com tarefas, "U1" é a média dela; "Média" sozinho seria ambíguo
+  if (coluna.tipo !== "tarefa") {
+    const numero = coluna.tipo === "unidade" ? coluna.numero : coluna.unidade;
+    return (titulo) => Number(PADRAO_UNIDADE.exec(titulo)?.[1]) === numero;
+  }
+  const nomes = [coluna.tarefa.sigla, coluna.tarefa.descricao]
+    .map(compactar)
+    .filter((nome) => nome !== "" && ehNomeUnico(nome, todas));
+  return (titulo) => nomes.includes(titulo);
+}
+
+// Os dois "t1" de uma unidade não podem ser reconhecidos pela sigla
+function ehNomeUnico(nome: string, colunas: ColunaDeNota[]): boolean {
+  const usos = colunas.filter(
+    (coluna) =>
+      coluna.tipo === "tarefa" &&
+      [coluna.tarefa.sigla, coluna.tarefa.descricao]
+        .map(compactar)
+        .includes(nome),
+  );
+  return usos.length === 1;
+}
+
+function descartarRepetidas(
+  sugestoes: (number | undefined)[],
+): (number | undefined)[] {
+  return sugestoes.map((coluna) =>
+    sugestoes.filter((outra) => outra === coluna).length > 1
+      ? undefined
+      : coluna,
+  );
 }
 
 // "Unid. 1" → "unid1"; "Avaliação Final" → "avaliacaofinal"
