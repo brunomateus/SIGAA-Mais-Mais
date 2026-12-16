@@ -29,7 +29,7 @@ export class DialogoDeColagemFalso implements DialogoDeColagem {
       throw new Error(
         `textoColado sem matrículas da turma (${[...matriculas].join(", ")}): ${this.textoColado}`,
       );
-    const associacao = sugerirAssociacao(planilha, contexto.unidades);
+    const associacao = sugerirAssociacao(planilha, contexto.colunas);
     return planejarPreenchimento({ ...contexto, planilha, associacao });
   }
 }

@@ -77,7 +77,7 @@ Na tela **Lançar Notas** da turma, o botão **Colar notas da planilha** aparece
 
 1. Na sua planilha, selecione a coluna de matrículas e as colunas de notas, de preferência com a linha de títulos, e copie (Ctrl+C). As colunas podem estar em qualquer ordem e a planilha pode ter outras colunas, como o nome.
 2. Cole na caixa do diálogo (Ctrl+V) e clique em **Continuar**. A coluna de matrículas é encontrada sozinha.
-3. Confira a coluna da planilha escolhida para cada unidade e para a avaliação final. Títulos como "Unid. 1", "U1", "N1", "Nota 1" e "AF" já vêm associados. A prévia mostra cada nota que vai mudar ("7,0 → 8,0") e o que fica de fora: valores inválidos, matrículas que não estão na turma, matrículas repetidas na planilha e alunos sem linha na planilha.
+3. Confira a coluna da planilha escolhida para cada unidade (ou tarefa) e para a avaliação final. Títulos como "Unid. 1", "U1", "N1", "Nota 1" e "AF" já vêm associados. A prévia mostra cada nota que vai mudar ("7,0 → 8,0") e o que fica de fora: valores inválidos, matrículas que não estão na turma, matrículas repetidas na planilha e alunos sem linha na planilha.
 4. Clique em **Preencher**. Os campos alterados ficam destacados em amarelo, e um aviso acima da tabela resume o resultado.
 5. Revise e clique em **Salvar** no SIGAA. A extensão não salva nada nem usa o botão **Finalizar (Consolidar)**. Antes de salvar, **Desfazer preenchimento** devolve os valores anteriores.
 
@@ -86,6 +86,7 @@ Regras do preenchimento:
 - O aluno é identificado pela matrícula. Uma matrícula repetida na planilha não é usada.
 - As notas aceitam vírgula ou ponto e são **truncadas** em uma casa decimal (7,39 vira 7,3). Texto, valores negativos ou acima de 10 não são preenchidos.
 - Célula vazia não apaga a nota que já está no SIGAA.
+- Numa unidade com tarefas, cada tarefa recebe a sua coluna, com o rótulo "Unid. 1 · sigla (descrição)", e a média da unidade é calculada pelo SIGAA. Ela também tem a sua coluna, "Unid. 1 · Média", para quando o cálculo não é possível (por exemplo, uma tarefa sem peso): associada a uma coluna da planilha, como "U1", a média é escrita depois das tarefas e prevalece sobre o cálculo. Uma coluna da planilha é associada sozinha pela sigla da tarefa, quando nenhuma outra tarefa usa a mesma sigla, ou pela descrição. A nota de cada tarefa não pode passar da nota máxima dela. Se alguma tarefa da unidade ficar sem nota, o SIGAA deixa a média da unidade em branco, e a prévia avisa quais alunos estão nessa situação.
 - A nota da avaliação final só é preenchida para quem, depois das notas das unidades, o SIGAA coloca em avaliação final.
 - As notas copiadas são lidas apenas no navegador e não são guardadas pela extensão.
 

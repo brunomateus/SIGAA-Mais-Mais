@@ -2,36 +2,35 @@ import { describe, expect, it } from "vitest";
 import { aplicarPlano } from "../../src/notas/aplicacaoNotas";
 import { interpretarPlanilhaColada } from "../../src/notas/planilhaColada";
 import { planejarPreenchimento } from "../../src/notas/planoPreenchimento";
-import { listarAlunosNaTela } from "../../src/notas/telaLancarNotas";
 import { CalculoDeMediaFalso } from "../fakes/CalculoDeMediaFalso";
 import {
   criarAlunosSimulados,
+  lerTelaSimulada,
   montarTelaLancarNotas,
-  tabelaDeNotas,
   type AlunoSimulado,
 } from "../suporte/telaLancarNotas";
 
 function preparar(alunosSimulados: AlunoSimulado[], linhas: string[]) {
-  const tela = montarTelaLancarNotas(alunosSimulados);
-  const tabela = tabelaDeNotas(tela);
+  const { tabela, alunos, colunas } = lerTelaSimulada(
+    montarTelaLancarNotas(alunosSimulados),
+  );
   const calculo = new CalculoDeMediaFalso();
   calculo.instalar(tabela);
-  const alunos = listarAlunosNaTela(tabela);
   const matriculas = new Set(alunos.map((a) => a.matricula));
   const planilha = interpretarPlanilhaColada(
     ["Matrícula\tU1\tU2\tAF", ...linhas].join("\n"),
     matriculas,
   )!;
-  const associacao = { unidades: [1, 2], avaliacaoFinal: 3 };
+  const associacao = { colunas: [1, 2], avaliacaoFinal: 3 };
   const plano = planejarPreenchimento({
     alunos,
-    unidades: [1, 2],
+    colunas,
     planilha,
     associacao,
   });
   const valores = (indice: number) => {
     const aluno = alunos[indice]!;
-    return [...aluno.camposUnidade, aluno.campoAvaliacaoFinal!].map(
+    return [...aluno.camposNota, aluno.campoAvaliacaoFinal!].map(
       (c) => c.value,
     );
   };
@@ -47,7 +46,7 @@ describe("aplicarPlano", () => {
     const resultado = aplicarPlano(plano);
     expect(valores(0)).toEqual(["8,0", "9,0", ""]);
     expect(calculo.recalculos).toEqual(["nota_00", "nota_01"]);
-    expect(alunos[0]!.camposUnidade[0]!.style.backgroundColor).not.toBe("");
+    expect(alunos[0]!.camposNota[0]!.style.backgroundColor).not.toBe("");
     expect(resultado.preenchidas).toHaveLength(2);
   });
 
@@ -87,6 +86,6 @@ describe("aplicarPlano", () => {
     expect(valores(0)).toEqual(["9,0", "9,0", ""]);
     resultado.desfazer();
     expect(valores(0)).toEqual(["5,0", "5,0", "6,0"]);
-    expect(alunos[0]!.camposUnidade[0]!.style.backgroundColor).toBe("");
+    expect(alunos[0]!.camposNota[0]!.style.backgroundColor).toBe("");
   });
 });

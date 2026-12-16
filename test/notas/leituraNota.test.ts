@@ -38,6 +38,17 @@ describe("lerNota", () => {
       motivo: `"${texto}" passa de 10`,
     });
   });
+
+  it("usa a nota máxima da tarefa quando dada", () => {
+    expect(lerNota("2,5", 2.5)).toEqual({ tipo: "valida", nota: "2,5" });
+    expect(lerNota("2,6", 2.5)).toEqual({
+      tipo: "invalida",
+      motivo: '"2,6" passa de 2,5',
+    });
+    expect(lerNota("x", 2.5)).toMatchObject({
+      motivo: '"x" não é uma nota; esperado um número de 0 a 2,5, como 2,5',
+    });
+  });
 });
 
 describe("normalizarValorDoCampo", () => {

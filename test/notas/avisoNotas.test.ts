@@ -27,6 +27,7 @@ function plano(parcial: Partial<PlanoDePreenchimento>): PlanoDePreenchimento {
     matriculasForaDaTurma: [],
     matriculasRepetidas: [],
     alunosSemLinha: [],
+    mediasEmBranco: [],
     ...parcial,
   };
 }

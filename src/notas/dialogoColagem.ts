@@ -15,12 +15,12 @@ import {
 } from "./planoPreenchimento";
 import { montarPrevia } from "./previaNotas";
 import { SeletoresDeColunas } from "./seletoresColunas";
-import type { AlunoNaTela } from "./telaLancarNotas";
+import type { AlunoNaTela, ColunaDeNota } from "./telaLancarNotas";
 
 /** O que o diálogo precisa saber da tela Lançar Notas. */
 export interface ContextoDaColagem {
   alunos: AlunoNaTela[];
-  unidades: number[];
+  colunas: ColunaDeNota[];
 }
 
 /** Conduz a colagem até um plano confirmado, ou `undefined` se o docente desistir. */
@@ -41,7 +41,7 @@ const SEM_MATRICULAS =
  * depois, associar as colunas vendo a prévia. Esc ou "Cancelar" desistem.
  *
  * @example
- * const plano = await new DialogoDeColagemNativo(document).obterPlano({ alunos, unidades });
+ * const plano = await new DialogoDeColagemNativo(document).obterPlano({ alunos, colunas });
  */
 export class DialogoDeColagemNativo implements DialogoDeColagem {
   private readonly documento: Document;
@@ -142,8 +142,8 @@ export class DialogoDeColagemNativo implements DialogoDeColagem {
     const seletores = new SeletoresDeColunas(
       this.documento,
       planilha,
-      contexto.unidades,
-      sugerirAssociacao(planilha, contexto.unidades),
+      contexto.colunas,
+      sugerirAssociacao(planilha, contexto.colunas),
       () => atualizar(),
     );
     const planoAtual = (): PlanoDePreenchimento =>

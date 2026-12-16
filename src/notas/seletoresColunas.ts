@@ -1,3 +1,5 @@
+import { rotularAlvo } from "./planoPreenchimento";
+import type { ColunaDeNota } from "./telaLancarNotas";
 import {
   rotularColuna,
   type AssociacaoDeColunas,
@@ -7,22 +9,22 @@ import {
 const VALOR_NAO_PREENCHER = "";
 
 /**
- * Listas de escolha "coluna da planilha → coluna do SIGAA": uma por unidade e
- * uma para a avaliação final, já com a sugestão marcada.
+ * Listas de escolha "coluna da planilha → coluna do SIGAA": uma por coluna de
+ * nota (unidade ou tarefa) e uma para a avaliação final, já com a sugestão marcada.
  *
  * @example
- * const seletores = new SeletoresDeColunas(document, planilha, [1, 2], sugestao, atualizarPrevia);
+ * const seletores = new SeletoresDeColunas(document, planilha, colunasDeNota, sugestao, atualizarPrevia);
  * container.append(seletores.elemento);
  */
 export class SeletoresDeColunas {
   readonly elemento: HTMLDivElement;
-  private readonly listasUnidades: HTMLSelectElement[];
+  private readonly listasColunas: HTMLSelectElement[];
   private readonly listaAvaliacaoFinal: HTMLSelectElement;
 
   constructor(
     documento: Document,
     planilha: PlanilhaColada,
-    unidades: number[],
+    colunas: ColunaDeNota[],
     sugestao: AssociacaoDeColunas,
     aoMudar: () => void,
   ) {
@@ -31,8 +33,8 @@ export class SeletoresDeColunas {
       coluna: number | undefined,
     ): HTMLSelectElement =>
       criarLista(documento, planilha, rotulo, coluna, aoMudar);
-    this.listasUnidades = unidades.map((numero, indice) =>
-      criar(`Unid. ${numero}`, sugestao.unidades[indice]),
+    this.listasColunas = colunas.map((coluna, indice) =>
+      criar(rotularAlvo(coluna), sugestao.colunas[indice]),
     );
     this.listaAvaliacaoFinal = criar(
       "Avaliação final",
@@ -47,13 +49,13 @@ export class SeletoresDeColunas {
       margin: "8px 0",
       fontSize: "13px",
     });
-    for (const lista of [...this.listasUnidades, this.listaAvaliacaoFinal])
+    for (const lista of [...this.listasColunas, this.listaAvaliacaoFinal])
       this.elemento.append(criarRotulo(documento, lista), lista);
   }
 
   associacao(): AssociacaoDeColunas {
     return {
-      unidades: this.listasUnidades.map(colunaEscolhida),
+      colunas: this.listasColunas.map(colunaEscolhida),
       avaliacaoFinal: colunaEscolhida(this.listaAvaliacaoFinal),
     };
   }

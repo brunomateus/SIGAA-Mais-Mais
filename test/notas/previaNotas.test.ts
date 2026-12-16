@@ -2,16 +2,15 @@ import { describe, expect, it } from "vitest";
 import { interpretarPlanilhaColada } from "../../src/notas/planilhaColada";
 import { planejarPreenchimento } from "../../src/notas/planoPreenchimento";
 import { descreverAlteracao, montarPrevia } from "../../src/notas/previaNotas";
-import { listarAlunosNaTela } from "../../src/notas/telaLancarNotas";
 import {
   criarAlunosSimulados,
+  lerTelaSimulada,
   montarTelaLancarNotas,
-  tabelaDeNotas,
 } from "../suporte/telaLancarNotas";
 
 function planejar(linhas: string[]) {
-  const alunos = listarAlunosNaTela(
-    tabelaDeNotas(montarTelaLancarNotas(criarAlunosSimulados(2))),
+  const { alunos, colunas } = lerTelaSimulada(
+    montarTelaLancarNotas(criarAlunosSimulados(2)),
   );
   const matriculas = new Set(alunos.map((a) => a.matricula));
   const planilha = interpretarPlanilhaColada(
@@ -20,9 +19,9 @@ function planejar(linhas: string[]) {
   )!;
   return planejarPreenchimento({
     alunos,
-    unidades: [1, 2],
+    colunas,
     planilha,
-    associacao: { unidades: [1, 2], avaliacaoFinal: 3 },
+    associacao: { colunas: [1, 2], avaliacaoFinal: 3 },
   });
 }
 
